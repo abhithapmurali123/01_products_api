@@ -1,193 +1,193 @@
-01 Products API – CI/CD Pipeline Project
+# Spring Boot E-Commerce Application Deployment on Kubernetes
 
-Project Overview
+## Overview
+This project demonstrates the deployment of a Spring Boot e-commerce REST API on a Kubernetes cluster running on AWS EC2. The application is containerized using Docker and the deployment process is automated using a Jenkins CI/CD pipeline.
 
-This project demonstrates the implementation of a CI/CD pipeline for a Products API application using DevOps tools and technologies.
+The application exposes REST APIs for managing product categories and products, and it is accessed externally through a Kubernetes NodePort service.
 
-The application is developed using Java and Spring Boot, with Maven for building the application. Jenkins automates the CI/CD process, Docker containerizes the application, Docker Hub stores the Docker image, and Kubernetes manages application deployment.
+## Technologies Used
+- Java 17
+- Spring Boot
+- Spring Data JPA
+- Spring Data REST
+- MySQL
+- Maven
+- Docker
+- Kubernetes (Minikube)
+- Jenkins
+- AWS EC2 (Ubuntu)
 
-Technologies Used
+## Architecture
+```
+GitHub Code
+    |
+    v
+Jenkins CI/CD Pipeline
+    |
+    v
+Maven Build -> Docker Image
+    |
+    v
+Kubernetes Deployment (Pod)
+    |
+    v
+NodePort Service (30791)
+    |
+    v
+User Browser
+```
 
-Technology	Purpose
-Java 17	Application development
-Spring Boot 3.3.4	REST API development
-Maven	Build and dependency management
-MySQL	Database management
-Git & GitHub	Version control
-Jenkins	CI/CD automation
-Docker	Containerization
-Docker Hub	Docker image repository
-Kubernetes	Container orchestration
-Ubuntu	Server environment
+## Prerequisites
+- AWS EC2 Ubuntu instance
+- Java 17
+- Maven
+- Docker
+- kubectl
+- Minikube
+- Jenkins
+- MySQL
 
-Project Architecture
+Open the following ports in the EC2 Security Group:
+- `22` - SSH
+- `8080` - Jenkins
+- `30791` - Application
 
-       Developer
-           |
-           v
-      GitHub Repository
-           |
-           v
-         Jenkins
-           |
-           v
-      Git Clone
-           |
-           v
-      Maven Build
-     (mvn clean package)
-           |
-           v
-      Docker Build
-           |
-           v
-      Docker Hub
-      Image Push
-           |
-           v
-       Kubernetes
-           |
-           v
-      Deployment
-           |
-           v
-        Service
-           |
-           v
-     Products API
-
-CI/CD Pipeline Stages
-
-1. Git Clone
-
-* Jenkins connects to the GitHub repository.
-* Downloads the application source code from the main branch.
-
-2. Maven Build
-
-* Builds the Java application using Maven.
-* Generates the executable JAR file.
-
-Command:
-
-mvn clean package
-
-3. Docker Image Build
-
-* Creates a Docker image using the Dockerfile.
-* Packages the application and its runtime environment.
-
-Command:
-
-docker build -t abhithamurali/products_api .
-
-4. Docker Image Push
-
-* Authenticates with Docker Hub using Jenkins credentials.
-* Pushes the Docker image to the Docker Hub repository.
-
-Command:
-
-docker push abhithamurali/products_api
-
-5. Kubernetes Deployment
-
-* Deploys the application using the Kubernetes YAML configuration.
-* Creates a Deployment and LoadBalancer Service.
-
-Command:
-
-kubectl apply -f Deployment.yml
-
-Database Configuration
-
-The project uses MySQL as its database.
-
-Database setup script: DB_Setup.sql
-
-The script creates:
-
-* Product Category table
-* Product table
-* Sample product records
-
-Note: The database script drops and recreates the vinodses_ecomm schema. Back up existing data before executing it.
-
-Project Structure
-
-01_products_api/
-│
-├── src/
-│   └── main/
-│       └── java/
-│
-├── .mvn/
-│
-├── DB_Setup.sql
-├── Deployment.yml
-├── Dockerfile
-├── Jenkinsfile
-├── pom.xml
-├── mvnw
-├── mvnw.cmd
-└── README.md
-
-Docker Configuration
-
-The Dockerfile uses OpenJDK 17 and packages the generated JAR file into a Docker image.
-
-Application port: 8080
-
-Kubernetes Configuration
-
-The Deployment.yml file contains:
-
-* Kubernetes Deployment
-* One application replica
-* Container port: 8080
-* LoadBalancer Service
-* Service port: 80
-
-How to Run the Project
-
-Step 1: Clone the Repository
-
+## Clone the Repository
+```bash
 git clone https://github.com/abhithapmurali123/01_products_api.git
 cd 01_products_api
+```
 
-Step 2: Build the Application
+## Project Structure
+```
+.
+├── src/
+├── target/
+├── Dockerfile
+├── deployment.yaml
+├── service.yaml
+├── Jenkinsfile
+├── pom.xml
+└── README.md
+```
 
-mvn clean package
+## Build the Application
+```bash
+mvn clean package -DskipTests
+```
 
-Step 3: Build Docker Image
+## Dockerfile
+```dockerfile
+FROM openjdk:17-jdk-slim
+COPY target/*.jar app.jar
+ENTRYPOINT ["java", "-jar", "app.jar"]
+```
 
-docker build -t abhithamurali/products_api .
+## Build Docker Image
+```bash
+docker build -t ecommerce-app:latest .
+```
 
-Step 4: Push Docker Image
+## Start Kubernetes Cluster
+```bash
+minikube start --driver=docker
+kubectl get nodes
+```
 
-docker login
-docker push abhithamurali/products_api
+## Deploy to Kubernetes
+```bash
+kubectl apply -f deployment.yaml
+kubectl apply -f service.yaml
+```
 
-Step 5: Deploy to Kubernetes
-
-kubectl apply -f Deployment.yml
-
-Step 6: Verify Deployment
-
+## Verify Deployment
+```bash
 kubectl get pods
+kubectl get svc
 kubectl get deployments
-kubectl get services
+```
 
-Project Outcome
+Expected output: Pod status should be `Running` and the service should show NodePort `30791`.
 
-Successfully implemented an automated CI/CD pipeline using Jenkins, Maven, Docker, Docker Hub and Kubernetes. The project demonstrates automated application building, Docker image creation, image publishing and Kubernetes deployment.
+## Access the Application
+Open in browser:
+```
+http://<EC2-Public-IP>:30791/api/products
+```
 
-Conclusion
+## API Testing
 
-This project provides practical experience in DevOps automation, CI/CD pipeline implementation, Docker containerization and Kubernetes deployment. It demonstrates how application delivery can be automated using modern DevOps tools.
+### 1. Create Product Category
+```bash
+curl -X POST http://localhost:30791/api/product-category \
+-H "Content-Type: application/json" \
+-d '{"categoryName":"Electronics"}'
+```
 
-Author
+### 2. Create Product
+```bash
+curl -X POST http://localhost:30791/api/products \
+-H "Content-Type: application/json" \
+-d '{
+  "sku": "LAP-001",
+  "name": "Laptop",
+  "description": "Gaming Laptop",
+  "unitPrice": 75000,
+  "imageUrl": "assets/images/products/laptop.jpg",
+  "active": true,
+  "unitsInStock": 10,
+  "category": "http://localhost:30791/api/product-category/1"
+}'
+```
 
-Abhitha P Murali
+### 3. Get All Products
+```bash
+curl http://localhost:30791/api/products
+```
 
-GitHub: https://github.com/abhithapmurali123
+## Jenkins CI/CD Pipeline
+The Jenkins pipeline automates the following stages:
+1. Checkout code from GitHub
+2. Build application using Maven
+3. Build Docker image
+4. Deploy to Kubernetes using `kubectl apply`
+
+### Jenkinsfile
+```groovy
+pipeline {
+    agent any
+
+    stages {
+        stage('Checkout') {
+            steps {
+                git branch: 'main', url: 'https://github.com/abhithapmurali123/01_products_api.git'
+            }
+        }
+        stage('Build') {
+            steps {
+                sh 'mvn clean package -DskipTests'
+            }
+        }
+        stage('Docker Build') {
+            steps {
+                sh 'docker build -t ecommerce-app:latest .'
+            }
+        }
+        stage('Deploy to Kubernetes') {
+            steps {
+                sh 'kubectl apply -f deployment.yaml'
+                sh 'kubectl apply -f service.yaml'
+            }
+        }
+    }
+}
+```
+
+## Result
+- Kubernetes pod is running successfully
+- Application is accessible through NodePort `30791`
+- Product category and product data are stored in the database
+- `GET /api/products` returns `totalElements: 1` with the Laptop product
+
+## Conclusion
+This project successfully demonstrates containerization with Docker, orchestration with Kubernetes, cloud hosting on AWS EC2, and CI/CD automation using Jenkins for a Spring Boot e-commerce application.
